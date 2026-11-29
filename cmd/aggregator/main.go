@@ -3,38 +3,40 @@ package main
 import (
 	"fmt"
 	"os"
-	"os/user"
 
+	state "github.com/Cesarleops/blogator/internal"
+	"github.com/Cesarleops/blogator/internal/commands"
 	"github.com/Cesarleops/blogator/internal/config"
+	"github.com/Cesarleops/blogator/internal/handlers"
 )
-
-type state struct {
-	cfg *config.Config
-}
 
 func main() {
 
+	args := os.Args[1:]
+	if len(args) < 1 {
+		fmt.Println("Provide enough arguments")
+		os.Exit(1)
+	}
+
+	name, arguments := args[0], args[1:]
+
 	cfg := config.Read()
 
-	if cfg.DbUrl == "" {
-		fmt.Println("The db url is not set.")
-		os.Exit(1)
-	}
+	state := state.New(&cfg)
 
-	u, err := user.Current()
+	appCommands := commands.New()
 
-	if err != nil {
-		os.Exit(1)
-	}
+	appCommands.Register("login", handlers.LoginHandler)
 
-	err = cfg.SetUser(u.Username)
+	err := appCommands.Run(&state, commands.Command{
+		Name: name,
+		Args: arguments,
+	})
 
 	if err != nil {
-
-		fmt.Println(err.Error())
+		fmt.Println("Error running command: " + err.Error())
 		os.Exit(1)
 	}
 
 	config.Print()
-
 }

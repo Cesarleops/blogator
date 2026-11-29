@@ -7,7 +7,7 @@ import (
 	"os/user"
 )
 
-const CONFIG_FILE = ".config/blogator/blogator.json"
+const CONFIG_FILE = ".gatorconfig.json"
 
 type Config struct {
 	DbUrl    string `json:"db_url"`
