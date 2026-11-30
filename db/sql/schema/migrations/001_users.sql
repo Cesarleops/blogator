@@ -1,9 +1,9 @@
 -- +goose Up
 CREATE TABLE users (
-    id UUID,
-    name VARCHAR UNIQUE,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
+    id UUID PRIMARY KEY NOT NULL,
+    name VARCHAR UNIQUE NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP NOT NULL
 );
 
 -- +goose Down
