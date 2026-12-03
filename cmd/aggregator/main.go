@@ -47,7 +47,8 @@ func main() {
 	appCommands.Register("register", handlers.RegisterHandler)
 	appCommands.Register("reset", handlers.Reset)
 	appCommands.Register("users", handlers.GetUsersHandler)
-
+	appCommands.Register("agg", handlers.HandleAgg)
+	
 	err = appCommands.Run(&state, commands.Command{
 		Name: name,
 		Args: arguments,
