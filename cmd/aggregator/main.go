@@ -47,7 +47,10 @@ func main() {
 	appCommands.Register("register", handlers.RegisterHandler)
 	appCommands.Register("reset", handlers.Reset)
 	appCommands.Register("users", handlers.GetUsersHandler)
-	appCommands.Register("agg", handlers.HandleAgg)
+	appCommands.Register("agg", handlers.AggHandler)
+	appCommands.Register("addfeed", handlers.AddHandler)
+	appCommands.Register("feeds", handlers.ListHandler)
+	appCommands.Register("config", handlers.PrintConfigHandler)
 	
 	err = appCommands.Run(&state, commands.Command{
 		Name: name,
@@ -59,5 +62,4 @@ func main() {
 		os.Exit(1)
 	}
 
-	config.Print()
 }
