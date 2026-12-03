@@ -11,6 +11,7 @@ import (
 	"github.com/Cesarleops/blogator/internal/config"
 	"github.com/Cesarleops/blogator/internal/database"
 	"github.com/Cesarleops/blogator/internal/handlers"
+	"github.com/Cesarleops/blogator/internal/middlewares"
 	_ "github.com/lib/pq"
 )
 
@@ -48,12 +49,12 @@ func main() {
 	appCommands.Register("reset", handlers.Reset)
 	appCommands.Register("users", handlers.GetUsersHandler)
 	appCommands.Register("agg", handlers.AggHandler)
-	appCommands.Register("addfeed", handlers.AddHandler)
+	appCommands.Register("addfeed", middlewares.LoggedIn(handlers.AddHandler))
 	appCommands.Register("feeds", handlers.ListHandler)
 	appCommands.Register("config", handlers.PrintConfigHandler)
-	appCommands.Register("follow", handlers.FollowHandler)
-	appCommands.Register("following", handlers.FollowingHandler)
-	
+	appCommands.Register("follow", middlewares.LoggedIn(handlers.FollowHandler))
+	appCommands.Register("following", middlewares.LoggedIn(handlers.FollowingHandler))
+
 	err = appCommands.Run(&state, commands.Command{
 		Name: name,
 		Args: arguments,

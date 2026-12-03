@@ -32,19 +32,13 @@ func AggHandler(state *state.State, cmd commands.Command) error {
 
 }
 
-func AddHandler(state *state.State, cmd commands.Command) error {
+func AddHandler(state *state.State, cmd commands.Command, user database.User) error {
 
 	if !validateArgsCount(cmd.Args, 2) {
 		return errors.New("Not enought arguments. usage: addfeed <name> <url>")
 	}
 
 	ctx := context.Background()
-
-	user, err := state.Db.GetUser(ctx, state.Cfg.Username)
-
-	if err != nil {
-		return err
-	}
 
 	feed, err := state.Db.CreateFeed(ctx, database.CreateFeedParams{
 		ID:     uuid.New(),
@@ -91,7 +85,7 @@ func ListHandler(state *state.State, cmd commands.Command) error {
 	return nil
 }
 
-func FollowHandler(state *state.State, cmd commands.Command) error {
+func FollowHandler(state *state.State, cmd commands.Command, user database.User) error {
 
 	if !validateArgsCount(cmd.Args, 1) {
 		return errors.New("usage follow <url>")
@@ -101,11 +95,6 @@ func FollowHandler(state *state.State, cmd commands.Command) error {
 	url := cmd.Args[0]
 
 	feed, err := state.Db.GetFeedByUrl(ctx, url)
-	if err != nil {
-		return err
-	}
-
-	user, err := state.Db.GetUser(ctx, state.Cfg.Username)
 	if err != nil {
 		return err
 	}
@@ -127,16 +116,13 @@ func FollowHandler(state *state.State, cmd commands.Command) error {
 	return nil
 }
 
-func FollowingHandler(state *state.State, cmd commands.Command) error {
+func FollowingHandler(state *state.State, cmd commands.Command, user database.User) error {
 	if !validateArgsCount(cmd.Args, 0) {
 		return errors.New("usage: following")
 	}
 
 	ctx := context.Background()
-	user, err := state.Db.GetUser(ctx, state.Cfg.Username)
-	if err != nil {
-		return err
-	}
+
 	following, err := state.Db.GetFeedFollowsForUser(ctx, user.ID)
 
 	if err != nil {
