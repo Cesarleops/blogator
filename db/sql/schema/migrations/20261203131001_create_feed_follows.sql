@@ -1,0 +1,13 @@
+-- +goose Up
+SELECT 'up SQL query';
+CREATE TABLE feed_follows (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    feed_id UUID NOT NULL REFERENCES feeds(id) ON DELETE CASCADE, 
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP NOT NULL,
+    
+    CONSTRAINT unique_feed_user UNIQUE (user_id, feed_id)
+);
+-- +goose Down
+SELECT 'down SQL query';

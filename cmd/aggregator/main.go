@@ -51,6 +51,8 @@ func main() {
 	appCommands.Register("addfeed", handlers.AddHandler)
 	appCommands.Register("feeds", handlers.ListHandler)
 	appCommands.Register("config", handlers.PrintConfigHandler)
+	appCommands.Register("follow", handlers.FollowHandler)
+	appCommands.Register("following", handlers.FollowingHandler)
 	
 	err = appCommands.Run(&state, commands.Command{
 		Name: name,

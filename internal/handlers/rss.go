@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	state "github.com/Cesarleops/blogator/internal"
 	"github.com/Cesarleops/blogator/internal/commands"
@@ -12,11 +13,11 @@ import (
 	"github.com/google/uuid"
 )
 
-func HandleAgg(state *state.State, cmd commands.Command) error {
+func AggHandler(state *state.State, cmd commands.Command) error {
 
-	// if len(cmd.Args) < 1 {
-	// 	return errors.New("usage agg <url>")
-	// }
+	if !validateArgsCount(cmd.Args, 1) {
+		return errors.New("usage agg <url>")
+	}
 
 	ctx := context.Background()
 	feed, err := rss.FetchFeed(ctx, "https://www.wagslane.dev/index.xml")
@@ -44,11 +45,24 @@ func AddHandler(state *state.State, cmd commands.Command) error {
 	if err != nil {
 		return err
 	}
+
 	feed, err := state.Db.CreateFeed(ctx, database.CreateFeedParams{
 		ID:     uuid.New(),
 		UserID: user.ID,
 		Name:   cmd.Args[0],
 		Url:    cmd.Args[1],
+	})
+
+	if err != nil {
+		return err
+	}
+
+	_, err = state.Db.CreateFeedFollow(ctx, database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		UserID:    user.ID,
+		FeedID:    feed.ID,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
 	})
 
 	if err != nil {
@@ -72,6 +86,65 @@ func ListHandler(state *state.State, cmd commands.Command) error {
 		fmt.Println(feed.Name)
 		fmt.Println(feed.Url)
 		fmt.Println(feed.UserName)
+	}
+
+	return nil
+}
+
+func FollowHandler(state *state.State, cmd commands.Command) error {
+
+	if !validateArgsCount(cmd.Args, 1) {
+		return errors.New("usage follow <url>")
+	}
+
+	ctx := context.Background()
+	url := cmd.Args[0]
+
+	feed, err := state.Db.GetFeedByUrl(ctx, url)
+	if err != nil {
+		return err
+	}
+
+	user, err := state.Db.GetUser(ctx, state.Cfg.Username)
+	if err != nil {
+		return err
+	}
+
+	follow, err := state.Db.CreateFeedFollow(ctx, database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		UserID:    user.ID,
+		FeedID:    feed.ID,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	})
+
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(follow.UserName)
+	fmt.Println(follow.FeedName)
+	return nil
+}
+
+func FollowingHandler(state *state.State, cmd commands.Command) error {
+	if !validateArgsCount(cmd.Args, 0) {
+		return errors.New("usage: following")
+	}
+
+	ctx := context.Background()
+	user, err := state.Db.GetUser(ctx, state.Cfg.Username)
+	if err != nil {
+		return err
+	}
+	following, err := state.Db.GetFeedFollowsForUser(ctx, user.ID)
+
+	if err != nil {
+		return err
+	}
+
+	for _, follow := range following {
+		fmt.Println(follow.FeedName)
 	}
 
 	return nil
