@@ -12,8 +12,22 @@ import (
 	"github.com/google/uuid"
 )
 
-const getFeedFollowsForUser = `-- name: GetFeedFollowsForUser :many
+const deleteFeedFollow = `-- name: DeleteFeedFollow :exec
 
+DELETE FROM feed_follows WHERE user_id = $1 AND feed_id = $2
+`
+
+type DeleteFeedFollowParams struct {
+	UserID uuid.UUID
+	FeedID uuid.UUID
+}
+
+func (q *Queries) DeleteFeedFollow(ctx context.Context, arg DeleteFeedFollowParams) error {
+	_, err := q.db.ExecContext(ctx, deleteFeedFollow, arg.UserID, arg.FeedID)
+	return err
+}
+
+const getFeedFollowsForUser = `-- name: GetFeedFollowsForUser :many
 SELECT ff.id, ff.user_id, ff.feed_id, ff.created_at, ff.updated_at, u.name AS user_name, f.name AS feed_name
 FROM feed_follows  ff
 INNER JOIN users u ON u.id = ff.user_id

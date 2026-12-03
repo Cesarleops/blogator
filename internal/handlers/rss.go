@@ -135,3 +135,25 @@ func FollowingHandler(state *state.State, cmd commands.Command, user database.Us
 
 	return nil
 }
+
+func UnfollowHandler(state *state.State, cmd commands.Command, user database.User) error {
+
+	if !validateArgsCount(cmd.Args, 1) {
+		return errors.New("usage: unfollow <url>")
+	}
+
+	ctx := context.Background()
+
+	feed, err := state.Db.GetFeedByUrl(ctx, cmd.Args[0])
+	if err != nil {
+		return err
+	}
+	err = state.Db.DeleteFeedFollow(ctx, database.DeleteFeedFollowParams{
+		UserID: user.ID,
+		FeedID: feed.ID,
+	})
+	if err != nil {
+		return err
+	}
+	return nil
+}

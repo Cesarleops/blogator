@@ -54,7 +54,8 @@ func main() {
 	appCommands.Register("config", handlers.PrintConfigHandler)
 	appCommands.Register("follow", middlewares.LoggedIn(handlers.FollowHandler))
 	appCommands.Register("following", middlewares.LoggedIn(handlers.FollowingHandler))
-
+	appCommands.Register("unfollow", middlewares.LoggedIn(handlers.UnfollowHandler))
+	
 	err = appCommands.Run(&state, commands.Command{
 		Name: name,
 		Args: arguments,
