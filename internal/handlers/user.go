@@ -8,6 +8,7 @@ import (
 
 	state "github.com/Cesarleops/blogator/internal"
 	"github.com/Cesarleops/blogator/internal/commands"
+	"github.com/Cesarleops/blogator/internal/config"
 	"github.com/Cesarleops/blogator/internal/database"
 	"github.com/google/uuid"
 )
@@ -52,6 +53,12 @@ func RegisterHandler(state *state.State, cmd commands.Command) error {
 		return err
 	}
 
+	return nil
+}
+
+func PrintConfigHandler(state *state.State, cmd commands.Command) error {
+
+	config.Print()
 	return nil
 }
 
