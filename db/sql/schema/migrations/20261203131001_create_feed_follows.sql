@@ -10,4 +10,4 @@ CREATE TABLE feed_follows (
     CONSTRAINT unique_feed_user UNIQUE (user_id, feed_id)
 );
 -- +goose Down
-SELECT 'down SQL query';
+DROP TABLE feed_follows;

@@ -16,19 +16,27 @@ import (
 func AggHandler(state *state.State, cmd commands.Command) error {
 
 	if !validateArgsCount(cmd.Args, 1) {
-		return errors.New("usage agg <url>")
+		return errors.New("usage agg <time between reqs>")
 	}
 
-	ctx := context.Background()
-	feed, err := rss.FetchFeed(ctx, "https://www.wagslane.dev/index.xml")
-
+	duration, err := time.ParseDuration(cmd.Args[0])
 	if err != nil {
 		return err
 	}
+	fmt.Println("Collecting feeds every " + duration.String())
+	ctx := context.Background()
+	ticker := time.NewTicker(duration)
+	defer ticker.Stop()
 
-	fmt.Printf("%+v\n", feed)
+	rss.ScrapeFeeds(state, ctx) // start  immediately the first scrap
 
-	return nil
+	for {
+		select {
+		case t := <-ticker.C:
+			fmt.Println("Collecting... " + t.String())
+			rss.ScrapeFeeds(state, ctx)
+		}
+	}
 
 }
 
