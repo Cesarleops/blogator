@@ -1,5 +1,4 @@
 -- +goose Up
-SELECT 'up SQL query';
 CREATE TABLE feeds (
     id UUID PRIMARY KEY NOT NULL,
     user_id UUID NOT NULL,

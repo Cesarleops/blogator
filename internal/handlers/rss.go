@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	state "github.com/Cesarleops/blogator/internal"
@@ -163,5 +164,37 @@ func UnfollowHandler(state *state.State, cmd commands.Command, user database.Use
 	if err != nil {
 		return err
 	}
+	return nil
+}
+
+func BrowseHandler(state *state.State, cmd commands.Command, user database.User) error {
+
+	var limit int
+
+	if !validateArgsCount(cmd.Args, 1) {
+		limit = 2
+	} else {
+		parsedLimit, err := strconv.Atoi(cmd.Args[0])
+
+		if err != nil {
+			fmt.Println("Provide a valid limit")
+			return err
+		}
+		limit = parsedLimit
+	}
+
+	posts, err := state.Db.GetUserPosts(context.Background(), database.GetUserPostsParams{
+		UserID: user.ID,
+		Limit:  int32(limit),
+	})
+
+	if err != nil {
+		return err
+	}
+
+	for _, post := range posts {
+		fmt.Println(post.Title)
+	}
+
 	return nil
 }

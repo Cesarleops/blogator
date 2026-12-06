@@ -16,7 +16,7 @@ import (
 const createFeed = `-- name: CreateFeed :one
 INSERT INTO feeds (id, user_id, name, url) 
 VALUES ($1,$2,$3,$4)
-RETURNING id, user_id, name, url, last_fetched_at
+RETURNING id, user_id, name, url, created_at, updated_at, last_fetched_at
 `
 
 type CreateFeedParams struct {
@@ -39,6 +39,8 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, e
 		&i.UserID,
 		&i.Name,
 		&i.Url,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 		&i.LastFetchedAt,
 	)
 	return i, err
@@ -96,7 +98,7 @@ func (q *Queries) CreateFeedFollow(ctx context.Context, arg CreateFeedFollowPara
 }
 
 const getFeedByUrl = `-- name: GetFeedByUrl :one
-SELECT id, user_id, name, url, last_fetched_at FROM feeds WHERE url = $1
+SELECT id, user_id, name, url, created_at, updated_at, last_fetched_at FROM feeds WHERE url = $1
 `
 
 func (q *Queries) GetFeedByUrl(ctx context.Context, url string) (Feed, error) {
@@ -107,6 +109,8 @@ func (q *Queries) GetFeedByUrl(ctx context.Context, url string) (Feed, error) {
 		&i.UserID,
 		&i.Name,
 		&i.Url,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 		&i.LastFetchedAt,
 	)
 	return i, err
@@ -154,7 +158,7 @@ func (q *Queries) GetFeeds(ctx context.Context) ([]GetFeedsRow, error) {
 }
 
 const getNextFeedToFetch = `-- name: GetNextFeedToFetch :one
-SELECT id, user_id, name, url, last_fetched_at FROM feeds 
+SELECT id, user_id, name, url, created_at, updated_at, last_fetched_at FROM feeds 
 ORDER BY last_fetched_at ASC NULLS FIRST
 LIMIT 1
 `
@@ -167,6 +171,8 @@ func (q *Queries) GetNextFeedToFetch(ctx context.Context) (Feed, error) {
 		&i.UserID,
 		&i.Name,
 		&i.Url,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 		&i.LastFetchedAt,
 	)
 	return i, err
