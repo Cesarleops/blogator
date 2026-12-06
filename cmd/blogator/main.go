@@ -7,11 +7,10 @@ import (
 	"database/sql"
 
 	state "github.com/Cesarleops/blogator/internal"
+	"github.com/Cesarleops/blogator/internal/cli"
 	"github.com/Cesarleops/blogator/internal/commands"
 	"github.com/Cesarleops/blogator/internal/config"
 	"github.com/Cesarleops/blogator/internal/database"
-	"github.com/Cesarleops/blogator/internal/handlers"
-	"github.com/Cesarleops/blogator/internal/middlewares"
 	_ "github.com/lib/pq"
 )
 
@@ -42,22 +41,9 @@ func main() {
 
 	state.Db = database.New(db)
 
-	appCommands := commands.New()
+	cli := cli.New()
 
-	appCommands.Register("login", handlers.LoginHandler)
-	appCommands.Register("register", handlers.RegisterHandler)
-	appCommands.Register("reset", handlers.Reset)
-	appCommands.Register("users", handlers.GetUsersHandler)
-	appCommands.Register("agg", handlers.AggHandler)
-	appCommands.Register("addfeed", middlewares.LoggedIn(handlers.AddHandler))
-	appCommands.Register("feeds", handlers.ListHandler)
-	appCommands.Register("config", handlers.PrintConfigHandler)
-	appCommands.Register("follow", middlewares.LoggedIn(handlers.FollowHandler))
-	appCommands.Register("following", middlewares.LoggedIn(handlers.FollowingHandler))
-	appCommands.Register("unfollow", middlewares.LoggedIn(handlers.UnfollowHandler))
-	appCommands.Register("browse", middlewares.LoggedIn(handlers.BrowseHandler))
-	
-	err = appCommands.Run(&state, commands.Command{
+	err = cli.Run(&state, commands.Command{
 		Name: name,
 		Args: arguments,
 	})
